@@ -1,4 +1,4 @@
-# versi_tile_settings_material3
+# versi_tile_settings_material
 
 The Material 3 UI framework for `versi_tile_settings`. It draws
 `SettingsActivity` screens with Material widgets.

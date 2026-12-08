@@ -4,7 +4,7 @@ description: >-
   with Material widgets.
   Desktop-first (compact density, hover hints, visible scrollbars on Windows,
   macOS and Linux), comfortable on Android and iOS.
-version: 1.0.0
+version: 0.1.0
 publish_to: 'none'
 
 environment:
