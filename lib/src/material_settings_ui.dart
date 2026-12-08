@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:versi_tile_settings/versi_tile_settings.dart';
 
@@ -43,17 +44,28 @@ import 'tiles/visuals.dart';
 class MaterialSettingsUi extends SettingsUi {
   /// Creates the Material 3 framework; null arguments use the platform's
   /// defaults (see the class documentation).
-  MaterialSettingsUi({VisualDensity? density, bool? alwaysShowScrollbar, bool? pointerHints})
-    : density =
-          density ??
-          onPlatform(
-            all: VisualDensity.standard,
-            windows: VisualDensity.compact,
-            macos: VisualDensity.compact,
-            linux: VisualDensity.compact,
-          ),
-      alwaysShowScrollbar = alwaysShowScrollbar ?? isDesktopPlatform,
-      pointerHints = pointerHints ?? onPlatform(all: false, web: true, windows: true, macos: true, linux: true);
+  MaterialSettingsUi({
+    VisualDensity? density,
+    bool? alwaysShowScrollbar,
+    bool? pointerHints,
+  }) : density =
+           density ??
+           onPlatform(
+             all: VisualDensity.standard,
+             windows: VisualDensity.compact,
+             macos: VisualDensity.compact,
+             linux: VisualDensity.compact,
+           ),
+       alwaysShowScrollbar = alwaysShowScrollbar ?? isDesktopPlatform,
+       pointerHints =
+           pointerHints ??
+           onPlatform(
+             all: false,
+             web: true,
+             windows: true,
+             macos: true,
+             linux: true,
+           );
 
   /// Density of the list tiles, buttons and fields on the settings screens.
   /// Default: compact on desktop, standard elsewhere.
@@ -76,16 +88,43 @@ class MaterialSettingsUi extends SettingsUi {
   }
 
   @override
-  Widget buildLayout(BuildContext context, SettingsLayoutDetails details) =>
-      MaterialSettingsLayout(ui: this, details: details);
+  Widget buildLayout(
+    BuildContext context, {
+    required List<SettingCategory> categories,
+    required ValueListenable<int> selectedIndex,
+    required void Function(int index) select,
+    required Widget Function(int index) page,
+    required double categoryListWidth,
+  }) => MaterialSettingsLayout(
+    ui: this,
+    categories: categories,
+    selectedIndex: selectedIndex,
+    select: select,
+    page: page,
+    categoryListWidth: categoryListWidth,
+  );
 
   @override
-  Widget buildPage(BuildContext context, SettingsPageDetails details) =>
-      MaterialSettingsPage(ui: this, details: details);
+  Widget buildPage(
+    BuildContext context, {
+    required SettingCategory category,
+    SettingCategory? parent,
+    required List<SettingTileView> tiles,
+    required double maxWidth,
+    Future<void> Function()? reset,
+  }) => MaterialSettingsPage(
+    ui: this,
+    category: category,
+    parent: parent,
+    tiles: tiles,
+    maxWidth: maxWidth,
+    reset: reset,
+  );
 
   @override
   void setTileBuilders() {
     SettingTileType.heading.builder = HeadingTile.new;
+    SettingTileType.subcategory.builder = SubcategoryTile.new;
     SettingTileType.description.builder = DescriptionTile.new;
     SettingTileType.message.builder = MessageTile.new;
     SettingTileType.keyValue.builder = KeyValueTile.new;
@@ -95,8 +134,10 @@ class MaterialSettingsUi extends SettingsUi {
     SettingTileType.formula.builder = FormulaTile.new;
     SettingTileType.toggle.builder = ToggleTile.new;
     SettingTileType.text.builder = TextFieldTile.new;
-    SettingTileType.numberField.builder = NumberFieldTile<double>.new;
-    SettingTileType.integerField.builder = NumberFieldTile<int>.new;
+    SettingTileType.numberField.builder =
+        NumberFieldTile<double>.new as SettingTileBuilder<double?>?;
+    SettingTileType.integerField.builder =
+        NumberFieldTile<int>.new as SettingTileBuilder<int?>?;
     SettingTileType.dropdown.builder = DropdownTile.new;
     SettingTileType.segmentedChoice.builder = SegmentedChoiceTile.new;
     SettingTileType.choiceChips.builder = ChoiceChipsTile.new;

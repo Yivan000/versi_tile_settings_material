@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_split_view/flutter_split_view.dart';
 
 import 'package:versi_tile_settings/versi_tile_settings.dart';
 
@@ -53,6 +54,47 @@ class HeadingTile extends StatelessWidget with SettingTileWidget<void> {
       ),
     );
   }
+}
+
+/// [SettingTileType.subcategory]: a [ListTile] with a chevron that pushes the
+/// subcategory's page onto the page pane (its page has a back row).
+class SubcategoryTile extends StatelessWidget with SettingTileWidget<void> {
+  /// Shows [tile] with [value].
+  const SubcategoryTile({
+    super.key,
+    required this.tile,
+    required this.value,
+    required this.enabled,
+    this.onChanged,
+    this.onChanging,
+  });
+
+  @override
+  final SettingTile tile;
+  @override
+  final void value;
+  @override
+  final bool enabled;
+  @override
+  final ValueChanged<void>? onChanged;
+  @override
+  final ValueChanged<void>? onChanging;
+
+  void _open(BuildContext context) {
+    final category = tile.category!;
+    SplitView.of(context).push(SettingsList.of(context).page(category), title: category.title);
+    category.onTap();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    enabled: enabled,
+    leading: tile.icon == kEmptyIcon ? null : Icon(tile.icon),
+    title: Text(tile.title),
+    subtitle: tile.subtitle == null ? null : Text(tile.subtitle!),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: () => _open(context),
+  );
 }
 
 /// [SettingTileType.description]: a bold lead and a muted paragraph.

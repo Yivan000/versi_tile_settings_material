@@ -536,12 +536,10 @@ packages:
   versi_tile_settings:
     dependency: "direct main"
     description:
-      path: "."
-      ref: HEAD
-      resolved-ref: "09a0329a80df98513d915f962f23edde0773a33e"
-      url: "https://github.com/Yivan000/versi_tile_settings"
-    source: git
-    version: "2.0.0"
+      path: "../versi_tile_settings"
+      relative: true
+    source: path
+    version: "0.1.0"
   vm_service:
     dependency: transitive
     description:

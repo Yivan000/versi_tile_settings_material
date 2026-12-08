@@ -14,7 +14,7 @@ Future<void> _pump(WidgetTester tester, List<SettingTile> tiles) async {
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        body: SettingsActivity(settingsMap: {const SettingCategory(id: 'page', title: 'Page'): tiles}),
+        body: SettingsActivity(settings: [SettingCategory(id: 'page', title: 'Page', tiles: tiles)]),
       ),
     ),
   );
@@ -454,7 +454,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: SettingsActivity(
-            settingsMap: {
+            settings: [
               SettingCategory(
                 id: 'page',
                 description: 'About this page',
@@ -464,8 +464,9 @@ void main() {
                   onPressed: () => applied++,
                   confirm: const SettingConfirmation(title: 'Apply now?', message: 'Sends the values.'),
                 ),
-              ): const [SettingTile.description('pageText', subtitle: 'Hello')],
-            },
+                tiles: const [SettingTile.description('pageText', subtitle: 'Hello')],
+              ),
+            ],
           ),
         ),
       ),
@@ -488,12 +489,15 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: SettingsActivity(
-            settingsMap: {
-              SettingCategory(id: 'first', title: 'First', onTap: () => opened++): const [
-                SettingTile.description('firstText', subtitle: 'First page'),
-              ],
-              const SettingCategory(id: 'hidden', title: 'Hidden', isVisible: false): const [],
-            },
+            settings: [
+              SettingCategory(
+                id: 'first',
+                title: 'First',
+                onTap: () => opened++,
+                tiles: const [SettingTile.description('firstText', subtitle: 'First page')],
+              ),
+              const SettingCategory(id: 'hidden', title: 'Hidden', isVisible: false),
+            ],
           ),
         ),
       ),
@@ -507,6 +511,76 @@ void main() {
     await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
     expect(find.text('First page'), findsNothing);
+  });
+
+  for (final (name, size) in [('wide', const Size(1200, 900)), ('narrow', const Size(400, 800))]) {
+    testWidgets('a subcategory row opens its page, which goes back to the parent ($name)', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var opened = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SettingsActivity(
+              settings: [
+                SettingCategory(
+                  id: 'camera',
+                  title: 'Camera',
+                  tiles: [
+                    const SettingTile.description('cameraText', subtitle: 'Camera page'),
+                    SettingTile.subcategory(
+                      SettingCategory(
+                        id: 'cameraAdvanced',
+                        title: 'Advanced',
+                        icon: Icons.tune,
+                        onTap: () => opened++,
+                        tiles: const [
+                          SettingTile<bool>(type: .toggle, id: 'cameraAdvancedHdr', key: 'hdr', title: 'HDR', defaultval: false),
+                        ],
+                      ),
+                      subtitle: 'Sensor timing',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (name == 'narrow') {
+        await tester.tap(find.text('Camera'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Sensor timing'), findsOneWidget);
+      expect(find.byIcon(Icons.tune), findsOneWidget);
+      await tester.tap(find.text('Advanced'));
+      await tester.pumpAndSettle();
+      expect(opened, 1);
+      expect(find.text('HDR'), findsOneWidget);
+      expect(find.text('Camera page'), findsNothing);
+      await tester.tap(find.text('HDR'));
+      await tester.pumpAndSettle();
+      expect(storage.get('hdr'), isTrue);
+
+      await tester.tap(find.byTooltip('Back to Camera'));
+      await tester.pumpAndSettle();
+      expect(find.text('Camera page'), findsOneWidget);
+      expect(find.text('HDR'), findsNothing);
+    });
+  }
+
+  testWidgets('a disabled subcategory row does not open', (tester) async {
+    await _pump(tester, [
+      SettingTile.subcategory(
+        const SettingCategory(id: 'pageMore', title: 'More', tiles: [SettingTile.description('pageMoreText', subtitle: 'More page')]),
+        enabled: false,
+      ),
+    ]);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('More page'), findsNothing);
   });
 
   testWidgets('one tile type can be replaced after selecting the framework', (tester) async {
@@ -670,11 +744,15 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: SettingsActivity(
-            settingsMap: {
-              SettingCategory(id: 'page', title: 'Filters', showReset: true, onReset: () => resets++): const [
-                SettingTile<int?>(type: .integerField, id: 'n', key: 'n', title: 'N', defaultval: 1),
-              ],
-            },
+            settings: [
+              SettingCategory(
+                id: 'page',
+                title: 'Filters',
+                showReset: true,
+                onReset: () => resets++,
+                tiles: const [SettingTile<int?>(type: .integerField, id: 'n', key: 'n', title: 'N', defaultval: 1)],
+              ),
+            ],
           ),
         ),
       ),

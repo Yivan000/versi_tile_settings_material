@@ -105,7 +105,7 @@ class _TextFieldTileState extends State<TextFieldTile> {
 /// dense outlined [TextField] with a range. Valid text commits its value;
 /// invalid or empty text commits null and shows why
 /// ([SettingNumberFieldLogic]).
-class NumberFieldTile<N extends num> extends StatefulWidget with SettingTileWidget<N?> {
+class NumberFieldTile<T extends num> extends StatefulWidget with SettingTileWidget<T?> {
   /// Shows [tile] with [value].
   const NumberFieldTile({
     super.key,
@@ -119,19 +119,19 @@ class NumberFieldTile<N extends num> extends StatefulWidget with SettingTileWidg
   @override
   final SettingTile tile;
   @override
-  final N? value;
+  final T? value;
   @override
   final bool enabled;
   @override
-  final ValueChanged<N?>? onChanged;
+  final ValueChanged<T?>? onChanged;
   @override
-  final ValueChanged<N?>? onChanging;
+  final ValueChanged<T?>? onChanging;
 
   @override
-  State<NumberFieldTile<N>> createState() => _NumberFieldTileState<N>();
+  State<NumberFieldTile<T>> createState() => _NumberFieldTileState<T>();
 }
 
-class _NumberFieldTileState<N extends num> extends State<NumberFieldTile<N>> {
+class _NumberFieldTileState<T extends num> extends State<NumberFieldTile<T>> {
   late final TextEditingController _controller = TextEditingController(text: _logic.format(widget.value));
   final _focus = FocusNode();
 
@@ -146,7 +146,7 @@ class _NumberFieldTileState<N extends num> extends State<NumberFieldTile<N>> {
   }
 
   @override
-  void didUpdateWidget(covariant NumberFieldTile<N> oldWidget) {
+  void didUpdateWidget(covariant NumberFieldTile<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Follow outside changes (resets, other clients) unless the user is typing
     // or the text already means that value.
@@ -170,7 +170,7 @@ class _NumberFieldTileState<N extends num> extends State<NumberFieldTile<N>> {
 
   void _commit(String text) {
     setState(() {});
-    widget.onChanged?.call(_logic.parse(text) as N?);
+    widget.onChanged?.call(_logic.parse(text) as T?);
   }
 
   @override

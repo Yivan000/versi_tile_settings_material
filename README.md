@@ -23,6 +23,9 @@ Put each `SettingsActivity` below a `MaterialApp` (for example as a
 * **Pages**: centred within `SettingsActivity.maxPageWidth`, scrollbar at the
   pane's right edge (own `ScrollController`), category description at the
   top, the category's `floatingAction` as an extended FAB.
+* **Subcategories**: a `ListTile` row with the category's icon and a
+  chevron; its page is pushed onto the page pane, with a back row ("Back to
+  <parent>") that returns to the parent page.
 * **Tiles**: `SwitchListTile`; `Slider` with a click-to-type value (Enter
   applies, Escape cancels); outlined `TextField`s (apply button, validator,
   `revision`); `DropdownButton`, `SegmentedButton`, `ChoiceChip`,
