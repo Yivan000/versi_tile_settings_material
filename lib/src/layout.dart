@@ -55,25 +55,29 @@ class MaterialSettingsLayout extends StatelessWidget {
             return Material(
               type: MaterialType.transparency,
               child: ListView.builder(
-              itemCount: categories.length,
-              itemBuilder: (context3, index) {
-                final category = categories[index];
-                if (!category.isVisible) return const SizedBox.shrink();
-                final split = SplitView.of(context3);
-                return ListTile(
-                  key: ValueKey(category.id),
-                  style: split.isSecondaryVisible ? ListTileStyle.drawer : ListTileStyle.list,
-                  dense: split.isSecondaryVisible,
-                  selectedTileColor: theme.primaryColor.withValues(alpha: .12),
-                  title: Text(category.title),
-                  leading: Icon(category.icon),
-                  selected: selected == index,
-                  onTap: () {
-                    select(index);
-                    split.setSecondary(page(index));
-                  },
-                );
-              },
+                itemCount: categories.length,
+                itemBuilder: (context3, index) {
+                  final category = categories[index];
+                  if (!category.isVisible) return const SizedBox.shrink();
+                  final split = SplitView.of(context3);
+                  return ListTile(
+                    key: ValueKey(category.id),
+                    style: split.isSecondaryVisible
+                        ? ListTileStyle.drawer
+                        : ListTileStyle.list,
+                    dense: split.isSecondaryVisible,
+                    selectedTileColor: theme.primaryColor.withValues(
+                      alpha: .12,
+                    ),
+                    title: Text(category.title),
+                    leading: Icon(category.icon),
+                    selected: selected == index,
+                    onTap: () {
+                      select(index);
+                      split.setSecondary(page(index));
+                    },
+                  );
+                },
               ),
             );
           },
@@ -207,7 +211,9 @@ class _MaterialSettingsPageState extends State<MaterialSettingsPage> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: Text(
                   category.description!,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             for (final view in widget.tiles) _tile(view),
@@ -219,7 +225,9 @@ class _MaterialSettingsPageState extends State<MaterialSettingsPage> {
                   child: TextButton.icon(
                     icon: const Icon(Icons.restart_alt),
                     label: const Text('Reset to defaults'),
-                    style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.error,
+                    ),
                     onPressed: _resetCategory,
                   ),
                 ),
@@ -232,8 +240,12 @@ class _MaterialSettingsPageState extends State<MaterialSettingsPage> {
     return Theme(
       data: theme.copyWith(visualDensity: widget.ui.density),
       child: Scaffold(
-        body: LayoutBuilder(builder: (context, constraints) => list(constraints.maxWidth)),
-        floatingActionButton: action == null ? null : SettingFloatingAction(action: action),
+        body: LayoutBuilder(
+          builder: (context, constraints) => list(constraints.maxWidth),
+        ),
+        floatingActionButton: action == null
+            ? null
+            : SettingFloatingAction(action: action),
       ),
     );
   }

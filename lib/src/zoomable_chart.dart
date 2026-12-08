@@ -87,8 +87,12 @@ class _ZoomableChartState extends State<ZoomableChart> {
     final ax = v.left + anchor.dx.clamp(0, 1) * v.width;
     final ay = v.bottom - anchor.dy.clamp(0, 1) * v.height; // y grows upwards
     final b = widget.bounds;
-    final w = (v.width * fx).clamp(b.width / widget.maxZoom, b.width).toDouble();
-    final h = (v.height * fy).clamp(b.height / widget.maxZoom, b.height).toDouble();
+    final w = (v.width * fx)
+        .clamp(b.width / widget.maxZoom, b.width)
+        .toDouble();
+    final h = (v.height * fy)
+        .clamp(b.height / widget.maxZoom, b.height)
+        .toDouble();
     final left = ax - (ax - v.left) * w / v.width;
     final top = ay - (ay - v.top) * h / v.height;
     setState(() => _view = _clamp(Rect.fromLTWH(left, top, w, h)));
@@ -96,7 +100,10 @@ class _ZoomableChartState extends State<ZoomableChart> {
 
   Offset _anchor(Offset local) => _plot.isEmpty
       ? const Offset(0.5, 0.5)
-      : Offset((local.dx - widget.leftInset) / _plot.width, local.dy / _plot.height);
+      : Offset(
+          (local.dx - widget.leftInset) / _plot.width,
+          local.dy / _plot.height,
+        );
 
   void _onSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
@@ -110,7 +117,9 @@ class _ZoomableChartState extends State<ZoomableChart> {
   }
 
   void _onMove(PointerMoveEvent e) {
-    if (e.kind != PointerDeviceKind.mouse || e.buttons & kPrimaryMouseButton == 0) return;
+    if (e.kind != PointerDeviceKind.mouse ||
+        e.buttons & kPrimaryMouseButton == 0)
+      return;
     if (!_zoomed || _plot.isEmpty) return;
     final v = _visible;
     final dx = -e.delta.dx / _plot.width * v.width;
@@ -124,7 +133,10 @@ class _ZoomableChartState extends State<ZoomableChart> {
   }
 
   void _onTouchUpdate(ScaleUpdateDetails details) {
-    if (details.pointerCount < 2 || details.horizontalScale <= 0 || details.verticalScale <= 0) return;
+    if (details.pointerCount < 2 ||
+        details.horizontalScale <= 0 ||
+        details.verticalScale <= 0)
+      return;
     final fx = _lastScaleX / details.horizontalScale;
     final fy = _lastScaleY / details.verticalScale;
     _lastScaleX = details.horizontalScale;
@@ -134,20 +146,30 @@ class _ZoomableChartState extends State<ZoomableChart> {
     final v = _visible;
     final delta = details.focalPointDelta;
     if (_zoomed && !_plot.isEmpty && delta != Offset.zero) {
-      setState(() => _view = _clamp(v.translate(-delta.dx / _plot.width * v.width, delta.dy / _plot.height * v.height)));
+      setState(
+        () => _view = _clamp(
+          v.translate(
+            -delta.dx / _plot.width * v.width,
+            delta.dy / _plot.height * v.height,
+          ),
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    Widget button(IconData icon, String tip, VoidCallback? onPressed) => IconButton(
-      icon: Icon(icon, size: 18),
-      tooltip: tip,
-      visualDensity: VisualDensity.compact,
-      onPressed: onPressed,
+    Widget button(IconData icon, String tip, VoidCallback? onPressed) =>
+        IconButton(
+          icon: Icon(icon, size: 18),
+          tooltip: tip,
+          visualDensity: VisualDensity.compact,
+          onPressed: onPressed,
+        );
+    final label = theme.textTheme.labelSmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
     );
-    final label = theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -163,7 +185,11 @@ class _ZoomableChartState extends State<ZoomableChart> {
             button(Icons.zoom_out, 'Zoom out y', () => _zoom(1, 1.5)),
             button(Icons.zoom_in, 'Zoom in y', () => _zoom(1, 1 / 1.5)),
             const SizedBox(width: 8),
-            button(Icons.fit_screen, 'Show all', _zoomed ? () => setState(() => _view = null) : null),
+            button(
+              Icons.fit_screen,
+              'Show all',
+              _zoomed ? () => setState(() => _view = null) : null,
+            ),
             Text(
               widget.pointerHints
                   ? 'Scroll to zoom (Shift: x, Ctrl: y), drag to pan'
@@ -192,15 +218,20 @@ class _ZoomableChartState extends State<ZoomableChart> {
                 },
                 child: RawGestureDetector(
                   gestures: {
-                    _PinchGestureRecognizer: GestureRecognizerFactoryWithHandlers<_PinchGestureRecognizer>(
-                      () => _PinchGestureRecognizer(debugOwner: this),
-                      (recognizer) => recognizer
-                        ..onStart = _onTouchStart
-                        ..onUpdate = _onTouchUpdate,
-                    ),
+                    _PinchGestureRecognizer:
+                        GestureRecognizerFactoryWithHandlers<
+                          _PinchGestureRecognizer
+                        >(
+                          () => _PinchGestureRecognizer(debugOwner: this),
+                          (recognizer) => recognizer
+                            ..onStart = _onTouchStart
+                            ..onUpdate = _onTouchUpdate,
+                        ),
                   },
                   child: MouseRegion(
-                    cursor: _zoomed ? SystemMouseCursors.grab : MouseCursor.defer,
+                    cursor: _zoomed
+                        ? SystemMouseCursors.grab
+                        : MouseCursor.defer,
                     child: widget.chart(_visible),
                   ),
                 ),
@@ -219,7 +250,8 @@ class _ZoomableChartState extends State<ZoomableChart> {
 /// surrounding tab view or list. As soon as a second finger is down it claims
 /// the gesture, before a tab swipe or scroll can take it.
 class _PinchGestureRecognizer extends ScaleGestureRecognizer {
-  _PinchGestureRecognizer({super.debugOwner}) : super(supportedDevices: {PointerDeviceKind.touch});
+  _PinchGestureRecognizer({super.debugOwner})
+    : super(supportedDevices: {PointerDeviceKind.touch});
 
   final _down = <int>{};
 
@@ -232,7 +264,8 @@ class _PinchGestureRecognizer extends ScaleGestureRecognizer {
 
   @override
   void handleEvent(PointerEvent event) {
-    if (event is PointerUpEvent || event is PointerCancelEvent) _down.remove(event.pointer);
+    if (event is PointerUpEvent || event is PointerCancelEvent)
+      _down.remove(event.pointer);
     super.handleEvent(event);
   }
 

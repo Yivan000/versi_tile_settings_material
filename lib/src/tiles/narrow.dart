@@ -15,6 +15,7 @@ class NarrowBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => builder(context, constraints.maxWidth < kNarrowTileWidth),
+    builder: (context, constraints) =>
+        builder(context, constraints.maxWidth < kNarrowTileWidth),
   );
 }

@@ -21,7 +21,9 @@ Widget _titled(BuildContext context, SettingTile tile, Widget child) {
         if (tile.subtitle != null)
           Text(
             tile.subtitle!,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         if (hasTitle || tile.subtitle != null) const SizedBox(height: 6),
         child,
@@ -32,7 +34,8 @@ Widget _titled(BuildContext context, SettingTile tile, Widget child) {
 
 /// [SettingTileType.image]: the image (or its placeholder on black) with
 /// rounded corners and the tile's painter on top.
-class ImageTile extends StatelessWidget with SettingTileWidget<SettingImageBytes?> {
+class ImageTile extends StatelessWidget
+    with SettingTileWidget<SettingImageBytes?> {
   /// Shows [tile] with [value].
   const ImageTile({
     super.key,
@@ -75,7 +78,10 @@ class ImageTile extends StatelessWidget with SettingTileWidget<SettingImageBytes
                 ColoredBox(
                   color: Colors.black,
                   child: Center(
-                    child: Text(tile.placeholder, style: const TextStyle(color: Colors.white70)),
+                    child: Text(
+                      tile.placeholder,
+                      style: const TextStyle(color: Colors.white70),
+                    ),
                   ),
                 ),
               if (painter != null) CustomPaint(painter: painter),
@@ -89,7 +95,8 @@ class ImageTile extends StatelessWidget with SettingTileWidget<SettingImageBytes
 
 /// [SettingTileType.imageGallery]: the images in a row, stacked below
 /// [SettingTile.minGalleryWidth].
-class ImageGalleryTile extends StatelessWidget with SettingTileWidget<List<SettingImageBytes?>> {
+class ImageGalleryTile extends StatelessWidget
+    with SettingTileWidget<List<SettingImageBytes?>> {
   /// Shows [tile] with [value].
   const ImageGalleryTile({
     super.key,
@@ -130,15 +137,23 @@ class ImageGalleryTile extends StatelessWidget with SettingTileWidget<List<Setti
                   fit: StackFit.expand,
                   children: [
                     if (i < bytes.length && bytes[i] != null)
-                      Image.memory(bytes[i]!, fit: BoxFit.fill, gaplessPlayback: true)
+                      Image.memory(
+                        bytes[i]!,
+                        fit: BoxFit.fill,
+                        gaplessPlayback: true,
+                      )
                     else
                       ColoredBox(
                         color: Colors.black,
                         child: Center(
-                          child: Text(tile.images[i].placeholder, style: const TextStyle(color: Colors.white70)),
+                          child: Text(
+                            tile.images[i].placeholder,
+                            style: const TextStyle(color: Colors.white70),
+                          ),
                         ),
                       ),
-                    if (tile.images[i].painter case final painter?) CustomPaint(painter: painter(context)),
+                    if (tile.images[i].painter case final painter?)
+                      CustomPaint(painter: painter(context)),
                   ],
                 ),
               ),
@@ -154,7 +169,10 @@ class ImageGalleryTile extends StatelessWidget with SettingTileWidget<List<Setti
           if (constraints.maxWidth < tile.minGalleryWidth) {
             return Column(
               children: [
-                for (var i = 0; i < views.length; i++) ...[if (i > 0) const SizedBox(height: 12), views[i]],
+                for (var i = 0; i < views.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  views[i],
+                ],
               ],
             );
           }
@@ -211,7 +229,10 @@ class CanvasTile extends StatelessWidget with SettingTileWidget<void> {
         padding: const EdgeInsets.all(8),
         child: AspectRatio(
           aspectRatio: tile.aspectRatio,
-          child: CustomPaint(painter: tile.painter?.call(context), child: const SizedBox.expand()),
+          child: CustomPaint(
+            painter: tile.painter?.call(context),
+            child: const SizedBox.expand(),
+          ),
         ),
       ),
     );
@@ -243,22 +264,27 @@ class LineChartTile extends StatelessWidget with SettingTileWidget<void> {
   @override
   final ValueChanged<void>? onChanging;
 
-
   @override
   Widget build(BuildContext context) {
     final chart = tile.chart;
     if (chart == null) return const SizedBox.shrink();
     final colors = Theme.of(context).colorScheme;
-    final palette = [colors.primary, colors.outline, colors.tertiary, colors.secondary];
+    final palette = [
+      colors.primary,
+      colors.outline,
+      colors.tertiary,
+      colors.secondary,
+    ];
 
-    SideTitles ticks(String Function(double) text, {double reserved = 40}) => SideTitles(
-      showTitles: true,
-      reservedSize: reserved,
-      getTitlesWidget: (value, meta) => SideTitleWidget(
-        meta: meta,
-        child: Text(text(value), style: const TextStyle(fontSize: 10)),
-      ),
-    );
+    SideTitles ticks(String Function(double) text, {double reserved = 40}) =>
+        SideTitles(
+          showTitles: true,
+          reservedSize: reserved,
+          getTitlesWidget: (value, meta) => SideTitleWidget(
+            meta: meta,
+            child: Text(text(value), style: const TextStyle(fontSize: 10)),
+          ),
+        );
 
     return _titled(
       context,
@@ -277,7 +303,9 @@ class LineChartTile extends StatelessWidget with SettingTileWidget<void> {
             lineBarsData: [
               for (var i = 0; i < chart.series.length; i++)
                 LineChartBarData(
-                  spots: [for (final p in chart.series[i].points) FlSpot(p.dx, p.dy)],
+                  spots: [
+                    for (final p in chart.series[i].points) FlSpot(p.dx, p.dy),
+                  ],
                   color: chart.series[i].color ?? palette[i % palette.length],
                   barWidth: chart.series[i].width,
                   dashArray: chart.series[i].dashArray,
@@ -296,17 +324,27 @@ class LineChartTile extends StatelessWidget with SettingTileWidget<void> {
                       label: HorizontalLineLabel(
                         show: true,
                         alignment: Alignment.topRight,
-                        style: TextStyle(fontSize: 10, color: m.color ?? colors.tertiary),
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: m.color ?? colors.tertiary,
+                        ),
                         labelResolver: (_) => m.label,
                       ),
                     ),
               ],
             ),
             titlesData: FlTitlesData(
-              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              topTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
+              rightTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
               leftTitles: AxisTitles(
-                axisNameWidget: Text(chart.yTitle, style: const TextStyle(fontSize: 11)),
+                axisNameWidget: Text(
+                  chart.yTitle,
+                  style: const TextStyle(fontSize: 11),
+                ),
                 axisNameSize: 18,
                 sideTitles: ticks(
                   chart.yTickLabel == null
@@ -315,9 +353,15 @@ class LineChartTile extends StatelessWidget with SettingTileWidget<void> {
                 ),
               ),
               bottomTitles: AxisTitles(
-                axisNameWidget: Text(chart.xTitle, style: const TextStyle(fontSize: 11)),
+                axisNameWidget: Text(
+                  chart.xTitle,
+                  style: const TextStyle(fontSize: 11),
+                ),
                 axisNameSize: 18,
-                sideTitles: ticks((v) => v.toStringAsFixed(tickDecimals(view.width)), reserved: 24),
+                sideTitles: ticks(
+                  (v) => v.toStringAsFixed(tickDecimals(view.width)),
+                  reserved: 24,
+                ),
               ),
             ),
             gridData: const FlGridData(drawVerticalLine: false),
@@ -378,7 +422,9 @@ class FormulaTile extends StatelessWidget with SettingTileWidget<List<String>> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+          color: theme.colorScheme.surfaceContainerHighest.withValues(
+            alpha: 0.5,
+          ),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
@@ -391,8 +437,14 @@ class FormulaTile extends StatelessWidget with SettingTileWidget<List<String>> {
                   scrollDirection: Axis.horizontal,
                   child: Math.tex(
                     f,
-                    textStyle: TextStyle(fontSize: 15, color: theme.colorScheme.onSurface),
-                    onErrorFallback: (e) => Text(e.message, style: TextStyle(color: theme.colorScheme.error)),
+                    textStyle: TextStyle(
+                      fontSize: 15,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                    onErrorFallback: (e) => Text(
+                      e.message,
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
                   ),
                 ),
               ),

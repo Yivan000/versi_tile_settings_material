@@ -14,7 +14,9 @@ Future<void> _pump(WidgetTester tester, List<SettingTile> tiles) async {
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        body: SettingsActivity(settings: [SettingCategory(id: 'page', title: 'Page', tiles: tiles)]),
+        body: SettingsActivity(
+          settings: [SettingCategory(id: 'page', title: 'Page', tiles: tiles)],
+        ),
       ),
     ),
   );
@@ -43,7 +45,8 @@ void main() {
         },
       ),
     ]);
-    SwitchListTile toggle() => tester.widget(find.widgetWithText(SwitchListTile, 'Lights'));
+    SwitchListTile toggle() =>
+        tester.widget(find.widgetWithText(SwitchListTile, 'Lights'));
     expect(toggle().value, isFalse);
     expect(storage.containsKey('lightsKey'), isFalse);
 
@@ -59,7 +62,9 @@ void main() {
     expect(toggle().value, isFalse);
   });
 
-  testWidgets('onChanged returning false keeps the stored value', (tester) async {
+  testWidgets('onChanged returning false keeps the stored value', (
+    tester,
+  ) async {
     await _pump(tester, [
       SettingTile<bool>(
         type: .toggle,
@@ -73,88 +78,97 @@ void main() {
     await tester.tap(find.text('Locked'));
     await tester.pump();
     expect(storage.containsKey('lockedKey'), isFalse);
-    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isFalse);
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      isFalse,
+    );
   });
 
-  testWidgets('numberField commits valid values and null for text out of range', (tester) async {
-    final committed = <Object?>[];
-    await _pump(tester, [
-      SettingTile<double?>(
-        type: .numberField,
-        id: 'height',
-        title: 'Height',
-        unit: 'mm',
-        min: 0,
-        max: 10,
-        defaultval: 5,
-        onChanged: (v) {
-          committed.add(v);
-          return true;
-        },
-      ),
-    ]);
-    final field = find.widgetWithText(TextField, 'Height');
-    expect(tester.widget<TextField>(field).controller!.text, '5');
+  testWidgets(
+    'numberField commits valid values and null for text out of range',
+    (tester) async {
+      final committed = <Object?>[];
+      await _pump(tester, [
+        SettingTile<double?>(
+          type: .numberField,
+          id: 'height',
+          title: 'Height',
+          unit: 'mm',
+          min: 0,
+          max: 10,
+          defaultval: 5,
+          onChanged: (v) {
+            committed.add(v);
+            return true;
+          },
+        ),
+      ]);
+      final field = find.widgetWithText(TextField, 'Height');
+      expect(tester.widget<TextField>(field).controller!.text, '5');
 
-    await tester.enterText(field, '7.5');
-    await tester.pump();
-    expect(committed.last, 7.5);
-    expect(find.text('Enter a value from 0 to 10'), findsNothing);
+      await tester.enterText(field, '7.5');
+      await tester.pump();
+      expect(committed.last, 7.5);
+      expect(find.text('Enter a value from 0 to 10'), findsNothing);
 
-    await tester.enterText(field, '12');
-    await tester.pump();
-    expect(committed.last, isNull);
-    expect(find.text('Enter a value from 0 to 10'), findsOneWidget);
+      await tester.enterText(field, '12');
+      await tester.pump();
+      expect(committed.last, isNull);
+      expect(find.text('Enter a value from 0 to 10'), findsOneWidget);
 
-    await tester.enterText(field, 'abc');
-    await tester.pump();
-    expect(committed.last, isNull);
-    expect(find.text('Enter a number from 0 to 10'), findsOneWidget);
+      await tester.enterText(field, 'abc');
+      await tester.pump();
+      expect(committed.last, isNull);
+      expect(find.text('Enter a number from 0 to 10'), findsOneWidget);
 
-    expect(committed, [7.5, null, null]);
-  });
+      expect(committed, [7.5, null, null]);
+    },
+  );
 
-  testWidgets('slider reports onChanging while dragging and commits once on release', (tester) async {
-    final changing = <Object?>[];
-    final committed = <Object?>[];
-    await _pump(tester, [
-      SettingTile<double>(
-        type: .decimalSlider,
-        id: 'speed',
-        key: 'speedKey',
-        title: 'Speed',
-        min: 0,
-        max: 10,
-        step: 0.5,
-        defaultval: 2,
-        onChanging: changing.add,
-        onChanged: (v) {
-          committed.add(v);
-          return true;
-        },
-      ),
-    ]);
-    final slider = find.byType(Slider);
-    expect(tester.widget<Slider>(slider).value, 2);
+  testWidgets(
+    'slider reports onChanging while dragging and commits once on release',
+    (tester) async {
+      final changing = <Object?>[];
+      final committed = <Object?>[];
+      await _pump(tester, [
+        SettingTile<double>(
+          type: .decimalSlider,
+          id: 'speed',
+          key: 'speedKey',
+          title: 'Speed',
+          min: 0,
+          max: 10,
+          step: 0.5,
+          defaultval: 2,
+          onChanging: changing.add,
+          onChanged: (v) {
+            committed.add(v);
+            return true;
+          },
+        ),
+      ]);
+      final slider = find.byType(Slider);
+      expect(tester.widget<Slider>(slider).value, 2);
 
-    final gesture = await tester.startGesture(tester.getCenter(slider));
-    await tester.pump();
-    await gesture.moveBy(const Offset(100, 0));
-    await tester.pump();
-    expect(changing, isNotEmpty);
-    expect(committed, isEmpty);
-    expect(storage.containsKey('speedKey'), isFalse);
-    await gesture.up();
-    await tester.pump();
+      final gesture = await tester.startGesture(tester.getCenter(slider));
+      await tester.pump();
+      await gesture.moveBy(const Offset(100, 0));
+      await tester.pump();
+      expect(changing, isNotEmpty);
+      expect(committed, isEmpty);
+      expect(storage.containsKey('speedKey'), isFalse);
+      await gesture.up();
+      await tester.pump();
 
-    expect(committed, hasLength(1));
-    final value = committed.single as double;
-    expect(value, greaterThan(5));
-    expect(value % 0.5, 0); // snapped to the step
-    expect(changing.last, value);
-    expect(storage.get('speedKey'), value);
-    expect(tester.widget<Slider>(slider).value, value);
-  });
+      expect(committed, hasLength(1));
+      final value = committed.single as double;
+      expect(value, greaterThan(5));
+      expect(value % 0.5, 0); // snapped to the step
+      expect(changing.last, value);
+      expect(storage.get('speedKey'), value);
+      expect(tester.widget<Slider>(slider).value, value);
+    },
+  );
 
   testWidgets('disabled tiles are shown but ignore input', (tester) async {
     final changes = <Object?>[];
@@ -207,11 +221,22 @@ void main() {
     ]);
 
     expect(find.text('Toggle'), findsOneWidget);
-    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
-    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged, isNull);
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      isTrue,
+    );
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
+      isNull,
+    );
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
     expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNull);
-    expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Press')).onPressed, isNull);
+    expect(
+      tester
+          .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Press'))
+          .onPressed,
+      isNull,
+    );
 
     await tester.tap(find.text('Toggle'));
     await tester.tap(find.text('Beta'));
@@ -223,80 +248,108 @@ void main() {
     expect(storage.containsKey('toggleKey'), isFalse);
   });
 
-  testWidgets('message and buttons run their actions, asking first when confirm is set', (tester) async {
-    final log = <String>[];
-    await _pump(tester, [
-      SettingTile.message(
-        'notice',
-        'Unsaved changes',
-        subtitle: 'Apply or revert',
-        severity: .warning,
-        actions: [SettingAction(label: 'Revert', style: .text, onPressed: () => log.add('revert'))],
-      ),
-      SettingTile.buttons('actions', [
-        SettingAction(label: 'Save', style: .filled, onPressed: () => log.add('save')),
-        SettingAction(
-          label: 'Reset',
-          onPressed: () => log.add('reset'),
-          confirm: const SettingConfirmation(
-            title: 'Reset everything?',
-            message: 'This cannot be undone.',
-            confirmLabel: 'Reset now',
-          ),
+  testWidgets(
+    'message and buttons run their actions, asking first when confirm is set',
+    (tester) async {
+      final log = <String>[];
+      await _pump(tester, [
+        SettingTile.message(
+          'notice',
+          'Unsaved changes',
+          subtitle: 'Apply or revert',
+          severity: .warning,
+          actions: [
+            SettingAction(
+              label: 'Revert',
+              style: .text,
+              onPressed: () => log.add('revert'),
+            ),
+          ],
         ),
-        const SettingAction(label: 'Unavailable'),
-      ]),
-    ]);
-    expect(find.text('Unsaved changes'), findsOneWidget);
-    expect(find.text('Apply or revert'), findsOneWidget);
-    expect(find.byIcon(Icons.warning_amber), findsOneWidget);
+        SettingTile.buttons('actions', [
+          SettingAction(
+            label: 'Save',
+            style: .filled,
+            onPressed: () => log.add('save'),
+          ),
+          SettingAction(
+            label: 'Reset',
+            onPressed: () => log.add('reset'),
+            confirm: const SettingConfirmation(
+              title: 'Reset everything?',
+              message: 'This cannot be undone.',
+              confirmLabel: 'Reset now',
+            ),
+          ),
+          const SettingAction(label: 'Unavailable'),
+        ]),
+      ]);
+      expect(find.text('Unsaved changes'), findsOneWidget);
+      expect(find.text('Apply or revert'), findsOneWidget);
+      expect(find.byIcon(Icons.warning_amber), findsOneWidget);
 
-    await tester.tap(find.text('Revert'));
-    await tester.tap(find.text('Save'));
-    await tester.pump();
-    expect(log, ['revert', 'save']);
+      await tester.tap(find.text('Revert'));
+      await tester.tap(find.text('Save'));
+      await tester.pump();
+      expect(log, ['revert', 'save']);
 
-    expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Unavailable')).onPressed, isNull);
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.widgetWithText(OutlinedButton, 'Unavailable'),
+            )
+            .onPressed,
+        isNull,
+      );
 
-    // Cancel keeps the action from running.
-    await tester.tap(find.text('Reset'));
-    await tester.pumpAndSettle();
-    expect(find.text('Reset everything?'), findsOneWidget);
-    expect(find.text('This cannot be undone.'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(find.text('Reset everything?'), findsNothing);
-    expect(log, ['revert', 'save']);
+      // Cancel keeps the action from running.
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reset everything?'), findsOneWidget);
+      expect(find.text('This cannot be undone.'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reset everything?'), findsNothing);
+      expect(log, ['revert', 'save']);
 
-    await tester.tap(find.text('Reset'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Reset now'));
-    await tester.pumpAndSettle();
-    expect(log, ['revert', 'save', 'reset']);
-  });
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reset now'));
+      await tester.pumpAndSettle();
+      expect(log, ['revert', 'save', 'reset']);
+    },
+  );
 
-  testWidgets('imageGallery shows each title and a placeholder for missing images', (tester) async {
-    await _pump(tester, [
-      SettingTile<List<SettingImageBytes?>>(
-        type: .imageGallery,
-        id: 'cameras',
-        title: 'Cameras',
-        defaultval: const [null, null],
-        images: const [
-          SettingImage(title: 'Camera 1', placeholder: 'No frame from Camera 1'),
-          SettingImage(title: 'Camera 2', aspectRatio: 16 / 9),
-        ],
-      ),
-    ]);
-    expect(find.text('Camera 1'), findsOneWidget);
-    expect(find.text('Camera 2'), findsOneWidget);
-    expect(find.text('No frame from Camera 1'), findsOneWidget);
-    expect(find.text('No image'), findsOneWidget); // the default placeholder
-    expect(find.byType(Image), findsNothing);
-    expect(find.byType(AspectRatio), findsNWidgets(2));
-  });
+  testWidgets(
+    'imageGallery shows each title and a placeholder for missing images',
+    (tester) async {
+      await _pump(tester, [
+        SettingTile<List<SettingImageBytes?>>(
+          type: .imageGallery,
+          id: 'cameras',
+          title: 'Cameras',
+          defaultval: const [null, null],
+          images: const [
+            SettingImage(
+              title: 'Camera 1',
+              placeholder: 'No frame from Camera 1',
+            ),
+            SettingImage(title: 'Camera 2', aspectRatio: 16 / 9),
+          ],
+        ),
+      ]);
+      expect(find.text('Camera 1'), findsOneWidget);
+      expect(find.text('Camera 2'), findsOneWidget);
+      expect(find.text('No frame from Camera 1'), findsOneWidget);
+      expect(find.text('No image'), findsOneWidget); // the default placeholder
+      expect(find.byType(Image), findsNothing);
+      expect(find.byType(AspectRatio), findsNWidgets(2));
+    },
+  );
 
-  testWidgets('slider value can be typed and applied with Enter', (tester) async {
+  testWidgets('slider value can be typed and applied with Enter', (
+    tester,
+  ) async {
     final changing = <dynamic>[];
     final committed = <dynamic>[];
     await _pump(tester, [
@@ -343,13 +396,20 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('page is centred with the scrollbar at the pane edge', (tester) async {
+  testWidgets('page is centred with the scrollbar at the pane edge', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1600, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await _pump(tester, [
       for (var i = 0; i < 40; i++)
-        SettingTile<bool>(type: SettingTileType.toggle, id: 't$i', title: 'Toggle $i', defaultval: false),
+        SettingTile<bool>(
+          type: SettingTileType.toggle,
+          id: 't$i',
+          title: 'Toggle $i',
+          defaultval: false,
+        ),
     ]);
     final list = tester.getRect(find.byType(ListView).last);
     final tile = tester.getRect(find.byType(SwitchListTile).first);
@@ -384,22 +444,43 @@ void main() {
 
     test('arguments override the platform defaults', () {
       debugOnPlatformOverride = 'windows';
-      final ui = MaterialSettingsUi(density: VisualDensity.comfortable, alwaysShowScrollbar: false, pointerHints: false);
+      final ui = MaterialSettingsUi(
+        density: VisualDensity.comfortable,
+        alwaysShowScrollbar: false,
+        pointerHints: false,
+      );
       expect(ui.density, VisualDensity.comfortable);
       expect(ui.alwaysShowScrollbar, isFalse);
       expect(ui.pointerHints, isFalse);
     });
 
-    testWidgets('pages use the framework density and scrollbar setting', (tester) async {
-      SettingsUi.framework = MaterialSettingsUi(density: VisualDensity.comfortable, alwaysShowScrollbar: false);
-      await _pump(tester, [const SettingTile<bool>(type: SettingTileType.toggle, id: 't', title: 'T', defaultval: false)]);
+    testWidgets('pages use the framework density and scrollbar setting', (
+      tester,
+    ) async {
+      SettingsUi.framework = MaterialSettingsUi(
+        density: VisualDensity.comfortable,
+        alwaysShowScrollbar: false,
+      );
+      await _pump(tester, [
+        const SettingTile<bool>(
+          type: SettingTileType.toggle,
+          id: 't',
+          title: 'T',
+          defaultval: false,
+        ),
+      ]);
       final context = tester.element(find.byType(SwitchListTile));
       expect(Theme.of(context).visualDensity, VisualDensity.comfortable);
-      expect(tester.widget<Scrollbar>(find.byType(Scrollbar).last).thumbVisibility, isFalse);
+      expect(
+        tester.widget<Scrollbar>(find.byType(Scrollbar).last).thumbVisibility,
+        isFalse,
+      );
     });
   });
 
-  testWidgets('a new revision shows the value again in a text field', (tester) async {
+  testWidgets('a new revision shows the value again in a text field', (
+    tester,
+  ) async {
     Future<void> pumpWith(int revision) => _pump(tester, [
       SettingTile<String>(
         type: SettingTileType.text,
@@ -415,12 +496,17 @@ void main() {
     await tester.enterText(field, 'typed');
     await tester.pump();
     await pumpWith(0);
-    expect(tester.widget<TextField>(field).controller!.text, 'typed'); // keeps the typing
+    expect(
+      tester.widget<TextField>(field).controller!.text,
+      'typed',
+    ); // keeps the typing
     await pumpWith(1);
     expect(tester.widget<TextField>(field).controller!.text, 'alpha');
   });
 
-  testWidgets('multiChoice keeps the choice order and minSelected', (tester) async {
+  testWidgets('multiChoice keeps the choice order and minSelected', (
+    tester,
+  ) async {
     final committed = <Object?>[];
     await _pump(tester, [
       SettingTile<List<String>>(
@@ -438,7 +524,12 @@ void main() {
       ),
     ]);
     // The last selected chip cannot be turned off.
-    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Tue')).onSelected, isNull);
+    expect(
+      tester
+          .widget<FilterChip>(find.widgetWithText(FilterChip, 'Tue'))
+          .onSelected,
+      isNull,
+    );
     await tester.tap(find.text('Mon'));
     await tester.pump();
     expect(committed.last, ['mon', 'tue']);
@@ -462,9 +553,14 @@ void main() {
                   label: 'Apply',
                   icon: Icons.check,
                   onPressed: () => applied++,
-                  confirm: const SettingConfirmation(title: 'Apply now?', message: 'Sends the values.'),
+                  confirm: const SettingConfirmation(
+                    title: 'Apply now?',
+                    message: 'Sends the values.',
+                  ),
                 ),
-                tiles: const [SettingTile.description('pageText', subtitle: 'Hello')],
+                tiles: const [
+                  SettingTile.description('pageText', subtitle: 'Hello'),
+                ],
               ),
             ],
           ),
@@ -480,7 +576,9 @@ void main() {
     expect(applied, 1);
   });
 
-  testWidgets('narrow screens show one pane with a back button', (tester) async {
+  testWidgets('narrow screens show one pane with a back button', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -494,9 +592,15 @@ void main() {
                 id: 'first',
                 title: 'First',
                 onTap: () => opened++,
-                tiles: const [SettingTile.description('firstText', subtitle: 'First page')],
+                tiles: const [
+                  SettingTile.description('firstText', subtitle: 'First page'),
+                ],
               ),
-              const SettingCategory(id: 'hidden', title: 'Hidden', isVisible: false),
+              const SettingCategory(
+                id: 'hidden',
+                title: 'Hidden',
+                isVisible: false,
+              ),
             ],
           ),
         ),
@@ -513,68 +617,89 @@ void main() {
     expect(find.text('First page'), findsNothing);
   });
 
-  for (final (name, size) in [('wide', const Size(1200, 900)), ('narrow', const Size(400, 800))]) {
-    testWidgets('a subcategory row opens its page, which goes back to the parent ($name)', (tester) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      var opened = 0;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SettingsActivity(
-              settings: [
-                SettingCategory(
-                  id: 'camera',
-                  title: 'Camera',
-                  tiles: [
-                    const SettingTile.description('cameraText', subtitle: 'Camera page'),
-                    SettingTile.subcategory(
-                      SettingCategory(
-                        id: 'cameraAdvanced',
-                        title: 'Advanced',
-                        icon: Icons.tune,
-                        onTap: () => opened++,
-                        tiles: const [
-                          SettingTile<bool>(type: .toggle, id: 'cameraAdvancedHdr', key: 'hdr', title: 'HDR', defaultval: false),
-                        ],
+  for (final (name, size) in [
+    ('wide', const Size(1200, 900)),
+    ('narrow', const Size(400, 800)),
+  ]) {
+    testWidgets(
+      'a subcategory row opens its page, which goes back to the parent ($name)',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        var opened = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SettingsActivity(
+                settings: [
+                  SettingCategory(
+                    id: 'camera',
+                    title: 'Camera',
+                    tiles: [
+                      const SettingTile.description(
+                        'cameraText',
+                        subtitle: 'Camera page',
                       ),
-                      subtitle: 'Sensor timing',
-                    ),
-                  ],
-                ),
-              ],
+                      SettingTile.subcategory(
+                        SettingCategory(
+                          id: 'cameraAdvanced',
+                          title: 'Advanced',
+                          icon: Icons.tune,
+                          onTap: () => opened++,
+                          tiles: const [
+                            SettingTile<bool>(
+                              type: .toggle,
+                              id: 'cameraAdvancedHdr',
+                              key: 'hdr',
+                              title: 'HDR',
+                              defaultval: false,
+                            ),
+                          ],
+                        ),
+                        subtitle: 'Sensor timing',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      if (name == 'narrow') {
-        await tester.tap(find.text('Camera'));
+        );
         await tester.pumpAndSettle();
-      }
-      expect(find.text('Sensor timing'), findsOneWidget);
-      expect(find.byIcon(Icons.tune), findsOneWidget);
-      await tester.tap(find.text('Advanced'));
-      await tester.pumpAndSettle();
-      expect(opened, 1);
-      expect(find.text('HDR'), findsOneWidget);
-      expect(find.text('Camera page'), findsNothing);
-      await tester.tap(find.text('HDR'));
-      await tester.pumpAndSettle();
-      expect(storage.get('hdr'), isTrue);
+        if (name == 'narrow') {
+          await tester.tap(find.text('Camera'));
+          await tester.pumpAndSettle();
+        }
+        expect(find.text('Sensor timing'), findsOneWidget);
+        expect(find.byIcon(Icons.tune), findsOneWidget);
+        await tester.tap(find.text('Advanced'));
+        await tester.pumpAndSettle();
+        expect(opened, 1);
+        expect(find.text('HDR'), findsOneWidget);
+        expect(find.text('Camera page'), findsNothing);
+        await tester.tap(find.text('HDR'));
+        await tester.pumpAndSettle();
+        expect(storage.get('hdr'), isTrue);
 
-      await tester.tap(find.byTooltip('Back to Camera'));
-      await tester.pumpAndSettle();
-      expect(find.text('Camera page'), findsOneWidget);
-      expect(find.text('HDR'), findsNothing);
-    });
+        await tester.tap(find.byTooltip('Back to Camera'));
+        await tester.pumpAndSettle();
+        expect(find.text('Camera page'), findsOneWidget);
+        expect(find.text('HDR'), findsNothing);
+      },
+    );
   }
 
   testWidgets('a disabled subcategory row does not open', (tester) async {
     await _pump(tester, [
       SettingTile.subcategory(
-        const SettingCategory(id: 'pageMore', title: 'More', tiles: [SettingTile.description('pageMoreText', subtitle: 'More page')]),
+        const SettingCategory(
+          id: 'pageMore',
+          title: 'More',
+          tiles: [
+            SettingTile.description('pageMoreText', subtitle: 'More page'),
+          ],
+        ),
         enabled: false,
       ),
     ]);
@@ -583,58 +708,98 @@ void main() {
     expect(find.text('More page'), findsNothing);
   });
 
-  testWidgets('one tile type can be replaced after selecting the framework', (tester) async {
+  testWidgets('one tile type can be replaced after selecting the framework', (
+    tester,
+  ) async {
     SettingTileType.toggle.builder = _CheckboxToggle.new;
     addTearDown(() => SettingsUi.framework = MaterialSettingsUi());
     await _pump(tester, [
-      const SettingTile<bool>(type: SettingTileType.toggle, id: 't', key: 't', title: 'T', defaultval: false),
+      const SettingTile<bool>(
+        type: SettingTileType.toggle,
+        id: 't',
+        key: 't',
+        title: 'T',
+        defaultval: false,
+      ),
       const SettingTile.heading('h', title: 'Heading'),
     ]);
     expect(find.byType(SwitchListTile), findsNothing);
-    expect(find.text('HEADING'), findsOneWidget); // the other types keep the Material builders
+    expect(
+      find.text('HEADING'),
+      findsOneWidget,
+    ); // the other types keep the Material builders
     await tester.tap(find.byType(CheckboxListTile));
     await tester.pump();
     expect(SettingsStorage.instance.get('t'), isTrue);
   });
 
-  testWidgets('integer field commits whole numbers and refuses decimals', (tester) async {
+  testWidgets('integer field commits whole numbers and refuses decimals', (
+    tester,
+  ) async {
     await _pump(tester, [
-      const SettingTile<int?>(type: .integerField, id: 'n', key: 'n', title: 'Count', defaultval: 2, min: 1, max: 9),
+      const SettingTile<int?>(
+        type: .integerField,
+        id: 'n',
+        key: 'n',
+        title: 'Count',
+        defaultval: 2,
+        min: 1,
+        max: 9,
+      ),
     ]);
     expect(find.text('2'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '7');
     await tester.pump();
     expect(storage.get('n'), 7);
     expect(storage.get('n'), isA<int>());
-    await tester.enterText(find.byType(TextField), '7.5'); // the formatter drops the dot
+    await tester.enterText(
+      find.byType(TextField),
+      '7.5',
+    ); // the formatter drops the dot
     await tester.pump();
     expect(storage.get('n'), isNull);
     expect(find.text('Enter a value from 1 to 9'), findsOneWidget);
   });
 
-  testWidgets('text chips are added with Enter or the add button and removed with their delete button', (tester) async {
-    await _pump(tester, [
-      const SettingTile<List<String>>(type: .textChips, id: 'tags', key: 'tags', title: 'Rooms', defaultval: ['A101']),
-    ]);
-    expect(find.widgetWithText(InputChip, 'A101'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'B202');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pump();
-    expect(storage.get('tags'), ['A101', 'B202']);
-    expect(find.widgetWithText(InputChip, 'B202'), findsOneWidget);
-    expect(find.text('B202'), findsOneWidget); // the field was cleared
+  testWidgets(
+    'text chips are added with Enter or the add button and removed with their delete button',
+    (tester) async {
+      await _pump(tester, [
+        const SettingTile<List<String>>(
+          type: .textChips,
+          id: 'tags',
+          key: 'tags',
+          title: 'Rooms',
+          defaultval: ['A101'],
+        ),
+      ]);
+      expect(find.widgetWithText(InputChip, 'A101'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'B202');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(storage.get('tags'), ['A101', 'B202']);
+      expect(find.widgetWithText(InputChip, 'B202'), findsOneWidget);
+      expect(find.text('B202'), findsOneWidget); // the field was cleared
 
-    await tester.enterText(find.byType(TextField), 'A101'); // duplicate
-    await tester.tap(find.byTooltip('Add'));
-    await tester.pump();
-    expect(storage.get('tags'), ['A101', 'B202']);
+      await tester.enterText(find.byType(TextField), 'A101'); // duplicate
+      await tester.tap(find.byTooltip('Add'));
+      await tester.pump();
+      expect(storage.get('tags'), ['A101', 'B202']);
 
-    await tester.tap(find.descendant(of: find.widgetWithText(InputChip, 'A101'), matching: find.byTooltip('Remove')));
-    await tester.pump();
-    expect(storage.get('tags'), ['B202']);
-  });
+      await tester.tap(
+        find.descendant(
+          of: find.widgetWithText(InputChip, 'A101'),
+          matching: find.byTooltip('Remove'),
+        ),
+      );
+      await tester.pump();
+      expect(storage.get('tags'), ['B202']);
+    },
+  );
 
-  testWidgets('time range commits typed times and ignores invalid ones', (tester) async {
+  testWidgets('time range commits typed times and ignores invalid ones', (
+    tester,
+  ) async {
     await _pump(tester, [
       const SettingTile<SettingTimeRange>(
         type: .timeRange,
@@ -656,7 +821,10 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'End'), '25:00');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
-    expect(storage.get('hours'), const SettingTimeRange(9 * 60 + 30, 17 * 60)); // not committed
+    expect(
+      storage.get('hours'),
+      const SettingTimeRange(9 * 60 + 30, 17 * 60),
+    ); // not committed
   });
 
   testWidgets('time range picker sets a time', (tester) async {
@@ -678,7 +846,9 @@ void main() {
     expect(storage.get('hours'), isNull); // same time picked: nothing changed
   });
 
-  testWidgets('choiceBuilder draws each drop-down item as any widget', (tester) async {
+  testWidgets('choiceBuilder draws each drop-down item as any widget', (
+    tester,
+  ) async {
     await _pump(tester, [
       SettingTile<String>(
         type: .dropdown,
@@ -707,35 +877,83 @@ void main() {
     expect(storage.get('subject'), 'phys');
   });
 
-  testWidgets('choiceBuilder also draws radio rows, segments and chips', (tester) async {
-    Widget custom(BuildContext context, String value, String label) => Text('<$label>');
+  testWidgets('choiceBuilder also draws radio rows, segments and chips', (
+    tester,
+  ) async {
+    Widget custom(BuildContext context, String value, String label) =>
+        Text('<$label>');
     await _pump(tester, [
-      SettingTile<String?>(type: .radioList, id: 'r', defaultval: 'a', choices: const {'a': 'A'}, choiceBuilder: custom),
-      SettingTile<String>(type: .segmentedChoice, id: 's', defaultval: 'b', choices: const {'b': 'B'}, choiceBuilder: custom),
-      SettingTile<String>(type: .choiceChips, id: 'c', defaultval: 'c', choices: const {'c': 'C'}, choiceBuilder: custom),
-      SettingTile<List<String>>(type: .multiChoice, id: 'm', defaultval: const [], choices: const {'d': 'D'}, choiceBuilder: custom),
+      SettingTile<String?>(
+        type: .radioList,
+        id: 'r',
+        defaultval: 'a',
+        choices: const {'a': 'A'},
+        choiceBuilder: custom,
+      ),
+      SettingTile<String>(
+        type: .segmentedChoice,
+        id: 's',
+        defaultval: 'b',
+        choices: const {'b': 'B'},
+        choiceBuilder: custom,
+      ),
+      SettingTile<String>(
+        type: .choiceChips,
+        id: 'c',
+        defaultval: 'c',
+        choices: const {'c': 'C'},
+        choiceBuilder: custom,
+      ),
+      SettingTile<List<String>>(
+        type: .multiChoice,
+        id: 'm',
+        defaultval: const [],
+        choices: const {'d': 'D'},
+        choiceBuilder: custom,
+      ),
     ]);
     for (final label in ['<A>', '<B>', '<C>', '<D>']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
   });
 
-  testWidgets('a tile reset button goes back to the default and is disabled there', (tester) async {
-    await _pump(tester, [
-      const SettingTile<bool>(type: .toggle, id: 't', key: 't', title: 'T', defaultval: false, showReset: true),
-      const SettingTile<bool>(type: .toggle, id: 'u', key: 'u', title: 'U', defaultval: false),
-    ]);
-    expect(find.byTooltip('At default'), findsOneWidget); // only the tile with showReset
-    await tester.tap(find.widgetWithText(SwitchListTile, 'T'));
-    await tester.pump();
-    expect(storage.get('t'), isTrue);
-    await tester.tap(find.byTooltip('Reset to default'));
-    await tester.pump();
-    expect(storage.containsKey('t'), isFalse);
-    expect(find.byTooltip('At default'), findsOneWidget);
-  });
+  testWidgets(
+    'a tile reset button goes back to the default and is disabled there',
+    (tester) async {
+      await _pump(tester, [
+        const SettingTile<bool>(
+          type: .toggle,
+          id: 't',
+          key: 't',
+          title: 'T',
+          defaultval: false,
+          showReset: true,
+        ),
+        const SettingTile<bool>(
+          type: .toggle,
+          id: 'u',
+          key: 'u',
+          title: 'U',
+          defaultval: false,
+        ),
+      ]);
+      expect(
+        find.byTooltip('At default'),
+        findsOneWidget,
+      ); // only the tile with showReset
+      await tester.tap(find.widgetWithText(SwitchListTile, 'T'));
+      await tester.pump();
+      expect(storage.get('t'), isTrue);
+      await tester.tap(find.byTooltip('Reset to default'));
+      await tester.pump();
+      expect(storage.containsKey('t'), isFalse);
+      expect(find.byTooltip('At default'), findsOneWidget);
+    },
+  );
 
-  testWidgets('the category reset button asks, then resets the page', (tester) async {
+  testWidgets('the category reset button asks, then resets the page', (
+    tester,
+  ) async {
     var resets = 0;
     tester.view.physicalSize = const Size(1200, 2000);
     tester.view.devicePixelRatio = 1;
@@ -750,7 +968,15 @@ void main() {
                 title: 'Filters',
                 showReset: true,
                 onReset: () => resets++,
-                tiles: const [SettingTile<int?>(type: .integerField, id: 'n', key: 'n', title: 'N', defaultval: 1)],
+                tiles: const [
+                  SettingTile<int?>(
+                    type: .integerField,
+                    id: 'n',
+                    key: 'n',
+                    title: 'N',
+                    defaultval: 1,
+                  ),
+                ],
               ),
             ],
           ),
@@ -775,12 +1001,29 @@ void main() {
     expect(find.text('1'), findsOneWidget); // the field shows the default again
   });
 
-  testWidgets('toggle and compact slider titles use the same font size', (tester) async {
+  testWidgets('toggle and compact slider titles use the same font size', (
+    tester,
+  ) async {
     await _pump(tester, [
-      const SettingTile<bool>(type: .toggle, id: 't', title: 'Toggle title', defaultval: false),
-      const SettingTile<int>(type: .integerSlider, id: 's', title: 'Slider title', defaultval: 3, max: 10),
+      const SettingTile<bool>(
+        type: .toggle,
+        id: 't',
+        title: 'Toggle title',
+        defaultval: false,
+      ),
+      const SettingTile<int>(
+        type: .integerSlider,
+        id: 's',
+        title: 'Slider title',
+        defaultval: 3,
+        max: 10,
+      ),
     ]);
-    double? size(String text) => tester.renderObject<RenderParagraph>(find.text(text)).text.style?.fontSize;
+    double? size(String text) => tester
+        .renderObject<RenderParagraph>(find.text(text))
+        .text
+        .style
+        ?.fontSize;
     expect(size('Slider title'), isNotNull);
     expect(size('Slider title'), size('Toggle title'));
   });
@@ -808,7 +1051,10 @@ void main() {
                       pointerHints: false,
                       chart: (visible) {
                         view = visible;
-                        return const ColoredBox(color: Colors.white, child: SizedBox.expand(key: Key('plot')));
+                        return const ColoredBox(
+                          color: Colors.white,
+                          child: SizedBox.expand(key: Key('plot')),
+                        );
                       },
                     ),
                   ),
@@ -819,30 +1065,47 @@ void main() {
           ),
         ),
       );
-      return DefaultTabController.of(tester.element(find.byKey(const Key('plot'))));
+      return DefaultTabController.of(
+        tester.element(find.byKey(const Key('plot'))),
+      );
     }
 
-    testWidgets('a horizontal two-finger pinch zooms x and does not change tabs', (tester) async {
-      final tabs = await pumpTabs(tester);
-      final center = tester.getCenter(find.byKey(const Key('plot')));
-      final a = await tester.startGesture(center - const Offset(40, 0), kind: PointerDeviceKind.touch, pointer: 1);
-      final b = await tester.startGesture(center + const Offset(40, 0), kind: PointerDeviceKind.touch, pointer: 2);
-      for (var i = 0; i < 6; i++) {
-        await a.moveBy(const Offset(-15, 0));
-        await b.moveBy(const Offset(15, 0));
-        await tester.pump();
-      }
-      await a.up();
-      await b.up();
-      await tester.pumpAndSettle();
-      expect(tabs.index, 0);
-      expect(view.width, lessThan(bounds.width * 0.8)); // x zoomed in
-      expect(view.height, closeTo(bounds.height, 0.01)); // y unchanged
-    });
+    testWidgets(
+      'a horizontal two-finger pinch zooms x and does not change tabs',
+      (tester) async {
+        final tabs = await pumpTabs(tester);
+        final center = tester.getCenter(find.byKey(const Key('plot')));
+        final a = await tester.startGesture(
+          center - const Offset(40, 0),
+          kind: PointerDeviceKind.touch,
+          pointer: 1,
+        );
+        final b = await tester.startGesture(
+          center + const Offset(40, 0),
+          kind: PointerDeviceKind.touch,
+          pointer: 2,
+        );
+        for (var i = 0; i < 6; i++) {
+          await a.moveBy(const Offset(-15, 0));
+          await b.moveBy(const Offset(15, 0));
+          await tester.pump();
+        }
+        await a.up();
+        await b.up();
+        await tester.pumpAndSettle();
+        expect(tabs.index, 0);
+        expect(view.width, lessThan(bounds.width * 0.8)); // x zoomed in
+        expect(view.height, closeTo(bounds.height, 0.01)); // y unchanged
+      },
+    );
 
     testWidgets('a one-finger swipe still changes tabs', (tester) async {
       final tabs = await pumpTabs(tester);
-      await tester.fling(find.byKey(const Key('plot')), const Offset(-400, 0), 1500);
+      await tester.fling(
+        find.byKey(const Key('plot')),
+        const Offset(-400, 0),
+        1500,
+      );
       await tester.pumpAndSettle();
       expect(tabs.index, 1);
       expect(view, bounds);

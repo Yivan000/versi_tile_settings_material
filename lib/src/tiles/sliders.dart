@@ -37,7 +37,6 @@ class SliderTile extends StatefulWidget with SettingTileWidget<double> {
   @override
   final ValueChanged<double>? onChanging;
 
-
   @override
   State<SliderTile> createState() => _SliderTileState();
 }
@@ -68,7 +67,10 @@ class _SliderTileState extends State<SliderTile> {
 
   void _startEditing(double value) {
     _text.text = logic.editText(value);
-    _text.selection = TextSelection(baseOffset: 0, extentOffset: _text.text.length);
+    _text.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _text.text.length,
+    );
     setState(() => _editing = true);
     _focus.requestFocus();
   }
@@ -118,7 +120,8 @@ class _SliderTileState extends State<SliderTile> {
             width: 96,
             child: CallbackShortcuts(
               bindings: {
-                const SingleActivator(LogicalKeyboardKey.escape): () => setState(() => _editing = false),
+                const SingleActivator(LogicalKeyboardKey.escape): () =>
+                    setState(() => _editing = false),
               },
               child: TextField(
                 controller: _text,
@@ -126,20 +129,30 @@ class _SliderTileState extends State<SliderTile> {
                 autofocus: true,
                 textAlign: TextAlign.end,
                 style: valueStyle,
-                keyboardType: TextInputType.numberWithOptions(decimal: !logic.isInteger, signed: logic.signed),
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: !logic.isInteger,
+                  signed: logic.signed,
+                ),
                 textInputAction: TextInputAction.done,
                 onSubmitted: _submit,
                 decoration: InputDecoration(
                   isDense: true,
                   suffixText: logic.editSuffix,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 6,
+                  ),
                   border: const OutlineInputBorder(),
                 ),
               ),
             ),
           )
         : Tooltip(
-            message: enabled ? (MaterialSettingsUi.current.pointerHints ? 'Click to type a value' : 'Tap to type a value') : '',
+            message: enabled
+                ? (MaterialSettingsUi.current.pointerHints
+                      ? 'Click to type a value'
+                      : 'Tap to type a value')
+                : '',
             child: InkWell(
               borderRadius: BorderRadius.circular(4),
               mouseCursor: enabled ? SystemMouseCursors.click : null,
@@ -160,7 +173,10 @@ class _SliderTileState extends State<SliderTile> {
             ),
           );
     if (!tile.showIndicator) {
-      return ListTile(title: Text(tile.title), subtitle: tile.subtitle == null ? null : Text(tile.subtitle!));
+      return ListTile(
+        title: Text(tile.title),
+        subtitle: tile.subtitle == null ? null : Text(tile.subtitle!),
+      );
     }
     // Compact row (no subtitle): "title  [slider]  value", e.g. one per solenoid.
     // On narrow screens the title and value sit above the slider.
@@ -168,9 +184,8 @@ class _SliderTileState extends State<SliderTile> {
       final title = Text(
         tile.title,
         // The same style as a ListTile title (toggles, drop-downs, ...).
-        style: (theme.listTileTheme.titleTextStyle ?? theme.textTheme.bodyLarge)?.copyWith(
-          color: enabled ? null : theme.disabledColor,
-        ),
+        style: (theme.listTileTheme.titleTextStyle ?? theme.textTheme.bodyLarge)
+            ?.copyWith(color: enabled ? null : theme.disabledColor),
       );
       return NarrowBuilder(
         builder: (context, narrow) => narrow
@@ -179,7 +194,12 @@ class _SliderTileState extends State<SliderTile> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(children: [Expanded(child: title), valueText]),
+                    Row(
+                      children: [
+                        Expanded(child: title),
+                        valueText,
+                      ],
+                    ),
                     slider,
                   ],
                 ),
@@ -190,7 +210,13 @@ class _SliderTileState extends State<SliderTile> {
                   children: [
                     SizedBox(width: 150, child: title),
                     Expanded(child: slider),
-                    SizedBox(width: 100, child: Align(alignment: Alignment.centerRight, child: valueText)),
+                    SizedBox(
+                      width: 100,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: valueText,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -204,7 +230,10 @@ class _SliderTileState extends State<SliderTile> {
           trailing: valueText,
           enabled: enabled,
         ),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: slider),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: slider,
+        ),
       ],
     );
   }

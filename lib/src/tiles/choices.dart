@@ -5,15 +5,20 @@ import 'narrow.dart';
 
 /// The widget of choice [value]: [SettingTile.choiceBuilder], else [label]
 /// as text.
-Widget _choiceLabel(BuildContext context, SettingTile tile, String value, String label) =>
-    tile.choiceBuilder?.call(context, value, label) ?? Text(label);
+Widget _choiceLabel(
+  BuildContext context,
+  SettingTile tile,
+  String value,
+  String label,
+) => tile.choiceBuilder?.call(context, value, label) ?? Text(label);
 
-ListTile _header(SettingTile tile, {bool enabled = true, Widget? trailing}) => ListTile(
-  title: Text(tile.title),
-  subtitle: tile.subtitle == null ? null : Text(tile.subtitle!),
-  enabled: enabled,
-  trailing: trailing,
-);
+ListTile _header(SettingTile tile, {bool enabled = true, Widget? trailing}) =>
+    ListTile(
+      title: Text(tile.title),
+      subtitle: tile.subtitle == null ? null : Text(tile.subtitle!),
+      enabled: enabled,
+      trailing: trailing,
+    );
 
 /// [SettingTileType.toggle]: a [SwitchListTile].
 class ToggleTile extends StatelessWidget with SettingTileWidget<bool> {
@@ -79,15 +84,21 @@ class DropdownTile extends StatelessWidget with SettingTileWidget<String?> {
     final onChanged = this.onChanged;
     final choices = settingChoicesWithValue(tile, value);
     if (!tile.showIndicator) return _header(tile, enabled: enabled);
-    DropdownButton<String> dropdown({required bool expanded}) => DropdownButton<String>(
-      value: value,
-      isExpanded: expanded,
-      items: [
-        for (final option in choices.entries)
-          DropdownMenuItem<String>(value: option.key, child: _choiceLabel(context, tile, option.key, option.value)),
-      ],
-      onChanged: onChanged == null ? null : (v) => v == null ? null : onChanged(v),
-    );
+    DropdownButton<String> dropdown({required bool expanded}) =>
+        DropdownButton<String>(
+          value: value,
+          isExpanded: expanded,
+          items: [
+            for (final option in choices.entries)
+              DropdownMenuItem<String>(
+                value: option.key,
+                child: _choiceLabel(context, tile, option.key, option.value),
+              ),
+          ],
+          onChanged: onChanged == null
+              ? null
+              : (v) => v == null ? null : onChanged(v),
+        );
     // Narrow screens: the drop-down gets its own full-width line under the title.
     return NarrowBuilder(
       builder: (context, narrow) => narrow
@@ -95,16 +106,24 @@ class DropdownTile extends StatelessWidget with SettingTileWidget<String?> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _header(tile, enabled: enabled),
-                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: dropdown(expanded: true)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: dropdown(expanded: true),
+                ),
               ],
             )
-          : _header(tile, enabled: enabled, trailing: dropdown(expanded: false)),
+          : _header(
+              tile,
+              enabled: enabled,
+              trailing: dropdown(expanded: false),
+            ),
     );
   }
 }
 
 /// [SettingTileType.segmentedChoice]: a [SegmentedButton] under the title.
-class SegmentedChoiceTile extends StatelessWidget with SettingTileWidget<String?> {
+class SegmentedChoiceTile extends StatelessWidget
+    with SettingTileWidget<String?> {
   /// Shows [tile] with [value].
   const SegmentedChoiceTile({
     super.key,
@@ -142,11 +161,21 @@ class SegmentedChoiceTile extends StatelessWidget with SettingTileWidget<String?
             child: SegmentedButton<String>(
               segments: [
                 for (final option in choices.entries)
-                  ButtonSegment(value: option.key, label: _choiceLabel(context, tile, option.key, option.value)),
+                  ButtonSegment(
+                    value: option.key,
+                    label: _choiceLabel(
+                      context,
+                      tile,
+                      option.key,
+                      option.value,
+                    ),
+                  ),
               ],
               selected: {?value},
               emptySelectionAllowed: value == null,
-              onSelectionChanged: onChanged == null ? null : (picked) => onChanged(picked.single),
+              onSelectionChanged: onChanged == null
+                  ? null
+                  : (picked) => onChanged(picked.single),
             ),
           ),
         ),
@@ -195,7 +224,9 @@ class ChoiceChipsTile extends StatelessWidget with SettingTileWidget<String?> {
                 ChoiceChip(
                   label: _choiceLabel(context, tile, option.key, option.value),
                   selected: option.key == value,
-                  onSelected: onChanged == null ? null : (_) => onChanged(option.key),
+                  onSelected: onChanged == null
+                      ? null
+                      : (_) => onChanged(option.key),
                 ),
             ],
           ),
@@ -206,7 +237,8 @@ class ChoiceChipsTile extends StatelessWidget with SettingTileWidget<String?> {
 }
 
 /// [SettingTileType.multiChoice]: a wrap of [FilterChip]s.
-class MultiChoiceTile extends StatelessWidget with SettingTileWidget<List<String>> {
+class MultiChoiceTile extends StatelessWidget
+    with SettingTileWidget<List<String>> {
   /// Shows [tile] with [value].
   const MultiChoiceTile({
     super.key,
@@ -246,9 +278,22 @@ class MultiChoiceTile extends StatelessWidget with SettingTileWidget<List<String
                 FilterChip(
                   label: _choiceLabel(context, tile, option.key, option.value),
                   selected: selected.contains(option.key),
-                  onSelected: onChanged == null || !settingMultiChoiceCanToggle(tile, selected, option.key)
+                  onSelected:
+                      onChanged == null ||
+                          !settingMultiChoiceCanToggle(
+                            tile,
+                            selected,
+                            option.key,
+                          )
                       ? null
-                      : (on) => onChanged(settingMultiChoiceToggled(tile, selected, option.key, on)),
+                      : (on) => onChanged(
+                          settingMultiChoiceToggled(
+                            tile,
+                            selected,
+                            option.key,
+                            on,
+                          ),
+                        ),
                 ),
             ],
           ),
@@ -260,7 +305,8 @@ class MultiChoiceTile extends StatelessWidget with SettingTileWidget<List<String
 
 /// [SettingTileType.radioList]: one [ListTile] per choice, the selected one
 /// checked.
-class RadioListTileGroup extends StatelessWidget with SettingTileWidget<String?> {
+class RadioListTileGroup extends StatelessWidget
+    with SettingTileWidget<String?> {
   /// Shows [tile] with [value].
   const RadioListTileGroup({
     super.key,
@@ -292,11 +338,15 @@ class RadioListTileGroup extends StatelessWidget with SettingTileWidget<String?>
         for (final option in tile.choices.entries)
           ListTile(
             title: _choiceLabel(context, tile, option.key, option.value),
-            subtitle: tile.choiceSubtitles[option.key] == null ? null : Text(tile.choiceSubtitles[option.key]!),
+            subtitle: tile.choiceSubtitles[option.key] == null
+                ? null
+                : Text(tile.choiceSubtitles[option.key]!),
             selected: option.key == value,
             trailing: option.key == value ? const Icon(Icons.check) : null,
             enabled: enabled,
-            onTap: option.key == value || onChanged == null ? null : () => onChanged(option.key),
+            onTap: option.key == value || onChanged == null
+                ? null
+                : () => onChanged(option.key),
           ),
       ],
     );

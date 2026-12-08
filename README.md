@@ -12,8 +12,7 @@ void main() {
 }
 ```
 
-Put each `SettingsActivity` below a `MaterialApp` (for example as a
-`Scaffold` body).
+Put each `SettingsActivity` below a `MaterialApp`.
 
 ## What it looks like
 

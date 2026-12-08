@@ -34,7 +34,9 @@ class TextFieldTile extends StatefulWidget with SettingTileWidget<String> {
 }
 
 class _TextFieldTileState extends State<TextFieldTile> {
-  late final TextEditingController _controller = TextEditingController(text: widget.value);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.value,
+  );
   final _focus = FocusNode();
   String? _localError;
 
@@ -43,7 +45,8 @@ class _TextFieldTileState extends State<TextFieldTile> {
     super.didUpdateWidget(oldWidget);
     final value = widget.value;
     final reset = widget.tile.revision != oldWidget.tile.revision;
-    if ((reset || (value != oldWidget.value && !_focus.hasFocus)) && _controller.text != value) {
+    if ((reset || (value != oldWidget.value && !_focus.hasFocus)) &&
+        _controller.text != value) {
       _controller.text = value;
       _localError = null;
     }
@@ -92,7 +95,12 @@ class _TextFieldTileState extends State<TextFieldTile> {
           if (apply != null)
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton(onPressed: onChanged == null ? null : () => _commit(_controller.text), child: Text(apply)),
+              child: TextButton(
+                onPressed: onChanged == null
+                    ? null
+                    : () => _commit(_controller.text),
+                child: Text(apply),
+              ),
             ),
         ],
       ),
@@ -105,7 +113,8 @@ class _TextFieldTileState extends State<TextFieldTile> {
 /// dense outlined [TextField] with a range. Valid text commits its value;
 /// invalid or empty text commits null and shows why
 /// ([SettingNumberFieldLogic]).
-class NumberFieldTile<T extends num> extends StatefulWidget with SettingTileWidget<T?> {
+class NumberFieldTile<T extends num> extends StatefulWidget
+    with SettingTileWidget<T?> {
   /// Shows [tile] with [value].
   const NumberFieldTile({
     super.key,
@@ -132,7 +141,9 @@ class NumberFieldTile<T extends num> extends StatefulWidget with SettingTileWidg
 }
 
 class _NumberFieldTileState<T extends num> extends State<NumberFieldTile<T>> {
-  late final TextEditingController _controller = TextEditingController(text: _logic.format(widget.value));
+  late final TextEditingController _controller = TextEditingController(
+    text: _logic.format(widget.value),
+  );
   final _focus = FocusNode();
 
   SettingNumberFieldLogic get _logic => SettingNumberFieldLogic(widget.tile);
@@ -141,7 +152,8 @@ class _NumberFieldTileState<T extends num> extends State<NumberFieldTile<T>> {
   void initState() {
     super.initState();
     _focus.addListener(() {
-      if (!_focus.hasFocus && widget.tile.commitOnSubmit) _commit(_controller.text);
+      if (!_focus.hasFocus && widget.tile.commitOnSubmit)
+        _commit(_controller.text);
     });
   }
 
@@ -183,8 +195,13 @@ class _NumberFieldTileState<T extends num> extends State<NumberFieldTile<T>> {
         controller: _controller,
         focusNode: _focus,
         enabled: widget.onChanged != null,
-        keyboardType: TextInputType.numberWithOptions(decimal: !logic.isInteger, signed: logic.signed),
-        inputFormatters: logic.isInteger ? [FilteringTextInputFormatter.allow(RegExp(r'[-0-9]'))] : null,
+        keyboardType: TextInputType.numberWithOptions(
+          decimal: !logic.isInteger,
+          signed: logic.signed,
+        ),
+        inputFormatters: logic.isInteger
+            ? [FilteringTextInputFormatter.allow(RegExp(r'[-0-9]'))]
+            : null,
         textInputAction: TextInputAction.done,
         onChanged: tile.commitOnSubmit ? (_) => setState(() {}) : _commit,
         onSubmitted: tile.commitOnSubmit ? _commit : null,
@@ -206,7 +223,8 @@ class _NumberFieldTileState<T extends num> extends State<NumberFieldTile<T>> {
 /// [SettingTileType.textChips]: the title, an outlined [TextField] with an
 /// add button, and the entries as [InputChip]s with a delete button. Enter
 /// or the add button adds the text and clears the field.
-class TextChipsTile extends StatefulWidget with SettingTileWidget<List<String>> {
+class TextChipsTile extends StatefulWidget
+    with SettingTileWidget<List<String>> {
   /// Shows [tile] with [value].
   const TextChipsTile({
     super.key,
@@ -291,7 +309,9 @@ class _TextChipsTileState extends State<TextChipsTile> {
                   InputChip(
                     label: Text(chip),
                     isEnabled: enabled,
-                    onDeleted: enabled ? () => onChanged([...widget.value]..remove(chip)) : null,
+                    onDeleted: enabled
+                        ? () => onChanged([...widget.value]..remove(chip))
+                        : null,
                     deleteButtonTooltipMessage: 'Remove',
                   ),
               ],
@@ -307,7 +327,8 @@ class _TextChipsTileState extends State<TextChipsTile> {
 /// end), each with a clock button that opens a 24-hour [showTimePicker].
 /// A field commits on Enter or when it loses focus; text that is not a time
 /// gets a red outline and is not committed.
-class TimeRangeTile extends StatefulWidget with SettingTileWidget<SettingTimeRange> {
+class TimeRangeTile extends StatefulWidget
+    with SettingTileWidget<SettingTimeRange> {
   /// Shows [tile] with [value].
   const TimeRangeTile({
     super.key,
@@ -334,8 +355,12 @@ class TimeRangeTile extends StatefulWidget with SettingTileWidget<SettingTimeRan
 }
 
 class _TimeRangeTileState extends State<TimeRangeTile> {
-  late final _start = TextEditingController(text: SettingTimeRange.formatTime(widget.value.start));
-  late final _end = TextEditingController(text: SettingTimeRange.formatTime(widget.value.end));
+  late final _start = TextEditingController(
+    text: SettingTimeRange.formatTime(widget.value.start),
+  );
+  late final _end = TextEditingController(
+    text: SettingTimeRange.formatTime(widget.value.end),
+  );
   final _startFocus = FocusNode();
   final _endFocus = FocusNode();
 
@@ -397,11 +422,18 @@ class _TimeRangeTileState extends State<TimeRangeTile> {
       ),
     );
     if (picked == null) return;
-    controller.text = SettingTimeRange.formatTime(picked.hour * 60 + picked.minute);
+    controller.text = SettingTimeRange.formatTime(
+      picked.hour * 60 + picked.minute,
+    );
     _commit();
   }
 
-  Widget _field(TextEditingController controller, FocusNode focus, String label, bool enabled) {
+  Widget _field(
+    TextEditingController controller,
+    FocusNode focus,
+    String label,
+    bool enabled,
+  ) {
     final valid = SettingTimeRange.parseTime(controller.text) != null;
     return SizedBox(
       width: 120,
@@ -411,7 +443,9 @@ class _TimeRangeTileState extends State<TimeRangeTile> {
         enabled: enabled,
         textAlign: TextAlign.center,
         keyboardType: TextInputType.datetime,
-        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9:.h]'))],
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'[0-9:.h]')),
+        ],
         textInputAction: TextInputAction.done,
         onChanged: (_) => setState(() {}),
         onSubmitted: (_) => _commit(),
@@ -440,7 +474,10 @@ class _TimeRangeTileState extends State<TimeRangeTile> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _field(_start, _startFocus, 'Start', enabled),
-        const Padding(padding: EdgeInsets.symmetric(horizontal: 6), child: Text('–')),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 6),
+          child: Text('–'),
+        ),
         _field(_end, _endFocus, 'End', enabled),
       ],
     );
@@ -459,7 +496,12 @@ class _TimeRangeTileState extends State<TimeRangeTile> {
                 ),
               ],
             )
-          : ListTile(enabled: enabled, title: title, subtitle: subtitle, trailing: fields),
+          : ListTile(
+              enabled: enabled,
+              title: title,
+              subtitle: subtitle,
+              trailing: fields,
+            ),
     );
   }
 }

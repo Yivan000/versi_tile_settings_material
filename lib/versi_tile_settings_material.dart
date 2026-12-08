@@ -19,6 +19,7 @@ export 'package:versi_tile_settings/versi_tile_settings.dart';
 
 export 'src/layout.dart' show MaterialSettingsLayout, MaterialSettingsPage;
 export 'src/material_settings_ui.dart';
-export 'src/tiles/actions.dart' show SettingActionButton, SettingFloatingAction, showSettingConfirmation;
+export 'src/tiles/actions.dart'
+    show SettingActionButton, SettingFloatingAction, showSettingConfirmation;
 export 'src/tiles/display.dart' show SettingLegendKey;
 export 'src/zoomable_chart.dart';

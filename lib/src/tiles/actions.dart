@@ -3,24 +3,39 @@ import 'package:versi_tile_settings/versi_tile_settings.dart';
 
 /// Shows [confirmation] as a Material [AlertDialog]; true when the user
 /// pressed [SettingConfirmation.confirmLabel].
-Future<bool?> showSettingConfirmation(BuildContext context, SettingConfirmation confirmation) => showDialog<bool>(
+Future<bool?> showSettingConfirmation(
+  BuildContext context,
+  SettingConfirmation confirmation,
+) => showDialog<bool>(
   context: context,
   builder: (context) => AlertDialog(
     title: Text(confirmation.title),
     content: Text(confirmation.message),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context, false), child: Text(confirmation.cancelLabel)),
-      FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(confirmation.confirmLabel)),
+      TextButton(
+        onPressed: () => Navigator.pop(context, false),
+        child: Text(confirmation.cancelLabel),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, true),
+        child: Text(confirmation.confirmLabel),
+      ),
     ],
   ),
 );
 
 Future<void> _run(BuildContext context, SettingAction action) =>
-    runSettingAction(action, (confirmation) => showSettingConfirmation(context, confirmation));
+    runSettingAction(
+      action,
+      (confirmation) => showSettingConfirmation(context, confirmation),
+    );
 
 Widget? _icon(SettingAction action) {
   if (action.busy) {
-    return const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2));
+    return const SizedBox.square(
+      dimension: 16,
+      child: CircularProgressIndicator(strokeWidth: 2),
+    );
   }
   return action.icon == null ? null : Icon(action.icon);
 }
@@ -30,7 +45,11 @@ Widget? _icon(SettingAction action) {
 /// a [SettingAction.confirm].
 class SettingActionButton extends StatelessWidget {
   /// Shows [action]; [enabled] false disables it.
-  const SettingActionButton({super.key, required this.action, this.enabled = true});
+  const SettingActionButton({
+    super.key,
+    required this.action,
+    this.enabled = true,
+  });
 
   /// The button description.
   final SettingAction action;
@@ -40,7 +59,9 @@ class SettingActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onPressed = (enabled && action.onPressed != null) ? () => _run(context, action) : null;
+    final onPressed = (enabled && action.onPressed != null)
+        ? () => _run(context, action)
+        : null;
     final icon = _icon(action);
     final label = Text(action.label);
     final colors = Theme.of(context).colorScheme;
@@ -52,11 +73,19 @@ class SettingActionButton extends StatelessWidget {
       SettingActionStyle.tonal =>
         icon == null
             ? FilledButton.tonal(onPressed: onPressed, child: label)
-            : FilledButton.tonalIcon(onPressed: onPressed, icon: icon, label: label),
+            : FilledButton.tonalIcon(
+                onPressed: onPressed,
+                icon: icon,
+                label: label,
+              ),
       SettingActionStyle.outlined =>
         icon == null
             ? OutlinedButton(onPressed: onPressed, child: label)
-            : OutlinedButton.icon(onPressed: onPressed, icon: icon, label: label),
+            : OutlinedButton.icon(
+                onPressed: onPressed,
+                icon: icon,
+                label: label,
+              ),
       SettingActionStyle.text =>
         icon == null
             ? TextButton(onPressed: onPressed, child: label)
@@ -68,7 +97,9 @@ class SettingActionButton extends StatelessWidget {
         label: label,
       ),
     };
-    return action.tooltip == null ? button : Tooltip(message: action.tooltip!, child: button);
+    return action.tooltip == null
+        ? button
+        : Tooltip(message: action.tooltip!, child: button);
   }
 }
 
@@ -103,7 +134,8 @@ class ButtonsTile extends StatelessWidget with SettingTileWidget<void> {
         spacing: 12,
         runSpacing: 8,
         children: [
-          for (final action in tile.actions) SettingActionButton(action: action, enabled: enabled),
+          for (final action in tile.actions)
+            SettingActionButton(action: action, enabled: enabled),
         ],
       ),
     );

@@ -82,7 +82,8 @@ class SubcategoryTile extends StatelessWidget with SettingTileWidget<void> {
 
   void _open(BuildContext context) {
     final category = tile.category!;
-    SplitView.of(context).push(SettingsList.of(context).page(category), title: category.title);
+    SplitView.of(context)
+        .push(SettingsList.of(context).page(category), title: category.title);
     category.onTap();
   }
 
@@ -128,7 +129,8 @@ class DescriptionTile extends StatelessWidget with SettingTileWidget<void> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (tile.title.isNotEmpty) Text(tile.title, style: theme.textTheme.titleSmall),
+          if (tile.title.isNotEmpty)
+            Text(tile.title, style: theme.textTheme.titleSmall),
           if (tile.subtitle != null)
             Text(
               tile.subtitle!,
@@ -174,20 +176,48 @@ class MessageTile extends StatelessWidget with SettingTileWidget<void> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final (background, foreground, icon) = switch (tile.severity) {
-      SettingSeverity.error => (colors.errorContainer, colors.onErrorContainer, Icons.error_outline),
-      SettingSeverity.warning => (colors.tertiaryContainer, colors.onTertiaryContainer, Icons.warning_amber),
-      SettingSeverity.success => (colors.primaryContainer, colors.onPrimaryContainer, Icons.check_circle_outline),
-      SettingSeverity.info => (colors.secondaryContainer, colors.onSecondaryContainer, Icons.info_outline),
+      SettingSeverity.error => (
+        colors.errorContainer,
+        colors.onErrorContainer,
+        Icons.error_outline,
+      ),
+      SettingSeverity.warning => (
+        colors.tertiaryContainer,
+        colors.onTertiaryContainer,
+        Icons.warning_amber,
+      ),
+      SettingSeverity.success => (
+        colors.primaryContainer,
+        colors.onPrimaryContainer,
+        Icons.check_circle_outline,
+      ),
+      SettingSeverity.info => (
+        colors.secondaryContainer,
+        colors.onSecondaryContainer,
+        Icons.info_outline,
+      ),
     };
-    return NarrowBuilder(builder: (context, narrow) => _build(context, narrow, background, foreground, icon));
+    return NarrowBuilder(
+      builder: (context, narrow) =>
+          _build(context, narrow, background, foreground, icon),
+    );
   }
 
-  Widget _build(BuildContext context, bool narrow, Color background, Color foreground, IconData icon) {
+  Widget _build(
+    BuildContext context,
+    bool narrow,
+    Color background,
+    Color foreground,
+    IconData icon,
+  ) {
     final banner = Padding(
       padding: _padding,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(8),
+        ),
         child: Row(
           children: [
             Icon(tile.icon == kEmptyIcon ? icon : tile.icon, color: foreground),
@@ -200,7 +230,8 @@ class MessageTile extends StatelessWidget with SettingTileWidget<void> {
                   if (tile.subtitle != null)
                     Text(
                       tile.subtitle!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: foreground),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: foreground),
                     ),
                 ],
               ),
@@ -227,7 +258,10 @@ class MessageTile extends StatelessWidget with SettingTileWidget<void> {
             alignment: WrapAlignment.end,
             spacing: 8,
             runSpacing: 4,
-            children: [for (final action in tile.actions) SettingActionButton(action: action, enabled: enabled)],
+            children: [
+              for (final action in tile.actions)
+                SettingActionButton(action: action, enabled: enabled),
+            ],
           ),
         ),
       ],
@@ -283,7 +317,9 @@ class KeyValueTile extends StatelessWidget with SettingTileWidget<String?> {
                 if (tile.subtitle != null)
                   Text(
                     tile.subtitle!,
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
               ],
             ),
@@ -291,7 +327,11 @@ class KeyValueTile extends StatelessWidget with SettingTileWidget<String?> {
           const SizedBox(width: 12),
           // Long values (paths, URLs) wrap instead of pushing past the edge.
           Flexible(
-            child: Text(value ?? '–', textAlign: TextAlign.end, style: style?.copyWith(fontWeight: FontWeight.w600)),
+            child: Text(
+              value ?? '–',
+              textAlign: TextAlign.end,
+              style: style?.copyWith(fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -350,7 +390,11 @@ class TableTile extends StatelessWidget with SettingTileWidget<void> {
                         textAlign: c == 0 ? TextAlign.start : TextAlign.end,
                         style: (r == 0 && tile.hasHeaderRow)
                             ? small?.copyWith(fontWeight: FontWeight.w600)
-                            : small?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                            : small?.copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                       ),
                     ),
                 ],
@@ -399,7 +443,9 @@ class CodeTile extends StatelessWidget with SettingTileWidget<String> {
             scrollDirection: Axis.horizontal,
             child: SelectableText(
               value,
-              style: theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontFamily: 'monospace',
+              ),
             ),
           ),
         ],
@@ -438,7 +484,9 @@ class LegendTile extends StatelessWidget with SettingTileWidget<void> {
       child: Wrap(
         spacing: 16,
         runSpacing: 4,
-        children: [for (final entry in tile.legend) SettingLegendKey(entry: entry)],
+        children: [
+          for (final entry in tile.legend) SettingLegendKey(entry: entry),
+        ],
       ),
     );
   }
@@ -459,7 +507,10 @@ class SettingLegendKey extends StatelessWidget {
       SettingLegendShape.ring => Container(
         width: 14,
         height: 14,
-        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color, width: 3)),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: color, width: 3),
+        ),
       ),
       SettingLegendShape.dot => Container(
         width: 12,
